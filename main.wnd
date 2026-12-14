@@ -1,0 +1,19 @@
+// Подробный CLI-вывод информации о системе на Wind.
+c.import <wind_sys>
+
+func.sys_main() {
+    terminal.paste -> "Host:     ${wind_sys.wsys_user()}@${wind_sys.wsys_host()}"
+    terminal.paste -> "OS:       ${wind_sys.wsys_os()} (${wind_sys.wsys_arch()})"
+    terminal.paste -> "Kernel:   ${wind_sys.wsys_kernel()}"
+    terminal.paste -> "Shell:    ${wind_sys.wsys_shell()}"
+    terminal.paste -> "Uptime:   ${wind_sys.wsys_uptime()}"
+    terminal.paste -> "CPU:      ${wind_sys.wsys_cpu_model()} (${wind_sys.wsys_cpu_cores()} cores)"
+    terminal.paste -> "LoadAvg:  ${wind_sys.wsys_loadavg()}"
+    terminal.paste -> "Memory:   ${wind_sys.wsys_mem_used_mb()} MiB / ${wind_sys.wsys_mem_total_mb()} MiB (avail ${wind_sys.wsys_mem_avail_mb()} MiB)"
+    terminal.paste -> "Swap:     ${wind_sys.wsys_swap_used_mb()} MiB / ${wind_sys.wsys_swap_total_mb()} MiB"
+    int.du = wind_sys.wsys_disk_used_gb("/")
+    int.dt = wind_sys.wsys_disk_total_gb("/")
+    terminal.paste -> "Disk (/): ${du} GiB / ${dt} GiB"
+}
+
+sys_main()

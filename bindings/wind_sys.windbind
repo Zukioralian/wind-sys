@@ -1,0 +1,20 @@
+header <wind_sys.h>
+link "wind_sys"
+
+func wsys_os() -> str = wsys_os copy_cstr
+func wsys_kernel() -> str = wsys_kernel copy_cstr
+func wsys_arch() -> str = wsys_arch copy_cstr
+func wsys_host() -> str = wsys_host copy_cstr
+func wsys_user() -> str = wsys_user copy_cstr
+func wsys_shell() -> str = wsys_shell copy_cstr
+func wsys_uptime() -> str = wsys_uptime copy_cstr
+func wsys_cpu_model() -> str = wsys_cpu_model copy_cstr
+func wsys_cpu_cores() -> int = wsys_cpu_cores
+func wsys_loadavg() -> str = wsys_loadavg copy_cstr
+func wsys_mem_total_mb() -> int = wsys_mem_total_mb
+func wsys_mem_used_mb() -> int = wsys_mem_used_mb
+func wsys_mem_avail_mb() -> int = wsys_mem_avail_mb
+func wsys_swap_total_mb() -> int = wsys_swap_total_mb
+func wsys_swap_used_mb() -> int = wsys_swap_used_mb
+func wsys_disk_total_gb(str.path borrow_cstr) -> int = wsys_disk_total_gb
+func wsys_disk_used_gb(str.path borrow_cstr) -> int = wsys_disk_used_gb
