@@ -18,5 +18,8 @@ int         wsys_swap_total_mb(void);
 int         wsys_swap_used_mb(void);
 int         wsys_disk_total_gb(const char *path);
 int         wsys_disk_used_gb(const char *path);
+const char *wsys_gpu(void);
+const char *wsys_ip(void);
+int         wsys_procs(void);
 
 #endif

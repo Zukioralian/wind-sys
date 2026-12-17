@@ -14,6 +14,9 @@ func.sys_main() {
     int.du = wind_sys.wsys_disk_used_gb("/")
     int.dt = wind_sys.wsys_disk_total_gb("/")
     terminal.paste -> "Disk (/): ${du} GiB / ${dt} GiB"
+    terminal.paste -> "GPU:      ${wind_sys.wsys_gpu()}"
+    terminal.paste -> "IP:       ${wind_sys.wsys_ip()}"
+    terminal.paste -> "Procs:    ${wind_sys.wsys_procs()}"
 }
 
 sys_main()

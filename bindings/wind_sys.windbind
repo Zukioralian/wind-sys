@@ -18,3 +18,6 @@ func wsys_swap_total_mb() -> int = wsys_swap_total_mb
 func wsys_swap_used_mb() -> int = wsys_swap_used_mb
 func wsys_disk_total_gb(str.path borrow_cstr) -> int = wsys_disk_total_gb
 func wsys_disk_used_gb(str.path borrow_cstr) -> int = wsys_disk_used_gb
+func wsys_gpu() -> str = wsys_gpu copy_cstr
+func wsys_ip() -> str = wsys_ip copy_cstr
+func wsys_procs() -> int = wsys_procs

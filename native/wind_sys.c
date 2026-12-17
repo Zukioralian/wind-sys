@@ -1,5 +1,10 @@
 #define _POSIX_C_SOURCE 200809L
 #include "wind_sys.h"
+#include <arpa/inet.h>
+#include <ctype.h>
+#include <dirent.h>
+#include <ifaddrs.h>
+#include <netinet/in.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -128,6 +133,89 @@ int wsys_disk_used_gb(const char *path) {
     if (statvfs(path ? path : "/", &st) != 0) return 0;
     unsigned long long used = (st.f_blocks - st.f_bfree) * (unsigned long long)st.f_frsize;
     return (int)(used / (1024ULL * 1024ULL * 1024ULL));
+}
+
+const char *wsys_gpu(void) {
+    static char buf[256];
+    buf[0] = '\0';
+
+    FILE *p = popen("lspci 2>/dev/null", "r");
+    if (p) {
+        char line[512];
+        while (fgets(line, sizeof line, p)) {
+            char *tag = strstr(line, "VGA compatible controller:");
+            if (!tag) tag = strstr(line, "3D controller:");
+            if (!tag) tag = strstr(line, "Display controller:");
+            if (tag) {
+                char *v = strchr(tag, ':');
+                if (v) {
+                    v++;
+                    while (*v == ' ' || *v == '\t') v++;
+                    char *nl = strpbrk(v, "\r\n");
+                    if (nl) *nl = '\0';
+                    snprintf(buf, sizeof buf, "%s", v);
+                    break;
+                }
+            }
+        }
+        pclose(p);
+    }
+    if (buf[0]) return buf;
+
+    DIR *d = opendir("/sys/class/drm");
+    if (d) {
+        struct dirent *ent;
+        while ((ent = readdir(d)) != NULL) {
+            if (strncmp(ent->d_name, "card", 4) != 0 || strchr(ent->d_name, '-') != NULL)
+                continue;
+            char path[512];
+            snprintf(path, sizeof path, "/sys/class/drm/%s/device/uevent", ent->d_name);
+            char drv[128] = {0}, pci[128] = {0};
+            read_line_val(path, "DRIVER=", drv, sizeof drv);
+            read_line_val(path, "PCI_ID=", pci, sizeof pci);
+            if (drv[0] || pci[0]) {
+                if (drv[0] && pci[0]) snprintf(buf, sizeof buf, "%s (%s)", drv, pci);
+                else snprintf(buf, sizeof buf, "%s", drv[0] ? drv : pci);
+                break;
+            }
+        }
+        closedir(d);
+    }
+    return buf[0] ? buf : "unknown";
+}
+
+const char *wsys_ip(void) {
+    static char buf[64];
+    buf[0] = '\0';
+    struct ifaddrs *ifaddr = NULL;
+    if (getifaddrs(&ifaddr) == 0) {
+        for (struct ifaddrs *ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next) {
+            if (!ifa->ifa_addr || ifa->ifa_addr->sa_family != AF_INET) continue;
+            struct sockaddr_in *sa = (struct sockaddr_in *)ifa->ifa_addr;
+            if (ntohl(sa->sin_addr.s_addr) == INADDR_LOOPBACK) continue;
+            if (inet_ntop(AF_INET, &sa->sin_addr, buf, sizeof buf)) break;
+        }
+        freeifaddrs(ifaddr);
+    }
+    return buf[0] ? buf : "unknown";
+}
+
+int wsys_procs(void) {
+    DIR *d = opendir("/proc");
+    if (!d) return 0;
+    int count = 0;
+    struct dirent *ent;
+    while ((ent = readdir(d)) != NULL) {
+        const char *s = ent->d_name;
+        if (!*s) continue;
+        int all_digits = 1;
+        for (; *s; s++) {
+            if (!isdigit((unsigned char)*s)) { all_digits = 0; break; }
+        }
+        if (all_digits) count++;
+    }
+    closedir(d);
+    return count;
 }
 
 int main(void) {
