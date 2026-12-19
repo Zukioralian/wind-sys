@@ -1,22 +1,134 @@
-// Подробный CLI-вывод информации о системе на Wind.
+// CLI-вывод информации о системе на Wind.
 c.import <wind_sys>
 
-func.sys_main() {
+global str.version = "wind-sys 0.2.0"
+
+func.print_help() {
+    terminal.paste -> "wind-sys - информация о системе"
+    terminal.paste -> ""
+    terminal.paste -> "Использование: wind-sys [флаг]"
+    terminal.paste -> ""
+    terminal.paste -> "Флаги:"
+    terminal.paste -> "  --json     JSON-объект со всеми полями"
+    terminal.paste -> "  --short    одна строка: user@host, ОС, аптайм, память"
+    terminal.paste -> "  --version  версия"
+    terminal.paste -> "  --help     эта справка"
+    terminal.paste -> ""
+    terminal.paste -> "Без флагов печатается подробный человекочитаемый вывод."
+}
+
+func.mem_text() -> str {
+    if wind_sys.wsys_mem_total_mb() < 0 {
+        return "n/a"
+    }
+    return "${wind_sys.wsys_mem_used_mb()} MiB / ${wind_sys.wsys_mem_total_mb()} MiB (avail ${wind_sys.wsys_mem_avail_mb()} MiB)"
+}
+
+func.swap_text() -> str {
+    if wind_sys.wsys_swap_total_mb() < 0 {
+        return "n/a"
+    }
+    return "${wind_sys.wsys_swap_used_mb()} MiB / ${wind_sys.wsys_swap_total_mb()} MiB"
+}
+
+func.cores_text() -> str {
+    int.n = wind_sys.wsys_cpu_cores()
+    if n < 0 {
+        return "n/a"
+    }
+    return "${n}"
+}
+
+func.procs_text() -> str {
+    int.n = wind_sys.wsys_procs()
+    if n < 0 {
+        return "n/a"
+    }
+    return "${n}"
+}
+
+func.disk_text() -> str {
+    int.used = wind_sys.wsys_disk_used_gb("/")
+    int.total = wind_sys.wsys_disk_total_gb("/")
+    if used < 0 || total < 0 {
+        return "n/a"
+    }
+    return "${used} GiB / ${total} GiB"
+}
+
+func.print_full() {
     terminal.paste -> "Host:     ${wind_sys.wsys_user()}@${wind_sys.wsys_host()}"
     terminal.paste -> "OS:       ${wind_sys.wsys_os()} (${wind_sys.wsys_arch()})"
     terminal.paste -> "Kernel:   ${wind_sys.wsys_kernel()}"
     terminal.paste -> "Shell:    ${wind_sys.wsys_shell()}"
     terminal.paste -> "Uptime:   ${wind_sys.wsys_uptime()}"
-    terminal.paste -> "CPU:      ${wind_sys.wsys_cpu_model()} (${wind_sys.wsys_cpu_cores()} cores)"
+    terminal.paste -> "CPU:      ${wind_sys.wsys_cpu_model()} (${cores_text()} cores)"
     terminal.paste -> "LoadAvg:  ${wind_sys.wsys_loadavg()}"
-    terminal.paste -> "Memory:   ${wind_sys.wsys_mem_used_mb()} MiB / ${wind_sys.wsys_mem_total_mb()} MiB (avail ${wind_sys.wsys_mem_avail_mb()} MiB)"
-    terminal.paste -> "Swap:     ${wind_sys.wsys_swap_used_mb()} MiB / ${wind_sys.wsys_swap_total_mb()} MiB"
-    int.du = wind_sys.wsys_disk_used_gb("/")
-    int.dt = wind_sys.wsys_disk_total_gb("/")
-    terminal.paste -> "Disk (/): ${du} GiB / ${dt} GiB"
+    terminal.paste -> "Memory:   ${mem_text()}"
+    terminal.paste -> "Swap:     ${swap_text()}"
+    terminal.paste -> "Disk (/): ${disk_text()}"
     terminal.paste -> "GPU:      ${wind_sys.wsys_gpu()}"
     terminal.paste -> "IP:       ${wind_sys.wsys_ip()}"
-    terminal.paste -> "Procs:    ${wind_sys.wsys_procs()}"
+    terminal.paste -> "Procs:    ${procs_text()}"
+}
+
+func.print_short() {
+    str.mem = "n/a"
+    if wind_sys.wsys_mem_total_mb() >= 0 {
+        mem = "${wind_sys.wsys_mem_used_mb()}/${wind_sys.wsys_mem_total_mb()} MiB"
+    }
+    terminal.paste -> "${wind_sys.wsys_user()}@${wind_sys.wsys_host()} | ${wind_sys.wsys_os()} | up ${wind_sys.wsys_uptime_short()} | mem ${mem}"
+}
+
+func.parse_flags() -> int {
+    int.mode = 0
+    int.i = 1
+    while i < wind_sys.wsys_argc() {
+        str.arg = wind_sys.wsys_arg(i)
+        bool.known = false
+        if arg == "--json" {
+            mode = 1
+            known = true
+        }
+        if arg == "--short" {
+            mode = 2
+            known = true
+        }
+        if arg == "--version" || arg == "-V" {
+            mode = 3
+            known = true
+        }
+        if arg == "--help" || arg == "-h" {
+            mode = 4
+            known = true
+        }
+        if known == false {
+            terminal.paste -> "Неизвестный аргумент: ${arg}"
+            print_help()
+            return 5
+        }
+        i += 1
+    }
+    return mode
+}
+
+func.sys_main() {
+    int.mode = parse_flags()
+    if mode == 0 {
+        print_full()
+    }
+    if mode == 1 {
+        terminal.paste -> wind_sys.wsys_json()
+    }
+    if mode == 2 {
+        print_short()
+    }
+    if mode == 3 {
+        terminal.paste -> "${version}"
+    }
+    if mode == 4 {
+        print_help()
+    }
 }
 
 sys_main()
