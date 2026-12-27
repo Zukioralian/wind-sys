@@ -1,0 +1,41 @@
+schema = 2
+[package]
+name = "wind_sys"
+type = "native"
+
+[native]
+schema = 1
+mode = "manual"
+headers = ["wind_sys.h"]
+functions = [
+  {name="wsys_os", symbol="wsys_os", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_kernel", symbol="wsys_kernel", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_arch", symbol="wsys_arch", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_host", symbol="wsys_host", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_user", symbol="wsys_user", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_shell", symbol="wsys_shell", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_uptime", symbol="wsys_uptime", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_uptime_short", symbol="wsys_uptime_short", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_uptime_secs", symbol="wsys_uptime_secs", params=[], result="double"},
+  {name="wsys_cpu_model", symbol="wsys_cpu_model", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_cpu_cores", symbol="wsys_cpu_cores", params=[], result="int"},
+  {name="wsys_loadavg", symbol="wsys_loadavg", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_mem_total_mb", symbol="wsys_mem_total_mb", params=[], result="int"},
+  {name="wsys_mem_used_mb", symbol="wsys_mem_used_mb", params=[], result="int"},
+  {name="wsys_mem_avail_mb", symbol="wsys_mem_avail_mb", params=[], result="int"},
+  {name="wsys_swap_total_mb", symbol="wsys_swap_total_mb", params=[], result="int"},
+  {name="wsys_swap_used_mb", symbol="wsys_swap_used_mb", params=[], result="int"},
+  {name="wsys_disk_total_gb", symbol="wsys_disk_total_gb", params=["const char*"], result="int", args=[{index=1, policy="borrow_cstr"}]},
+  {name="wsys_disk_used_gb", symbol="wsys_disk_used_gb", params=["const char*"], result="int", args=[{index=1, policy="borrow_cstr"}]},
+  {name="wsys_gpu", symbol="wsys_gpu", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_ip", symbol="wsys_ip", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_procs", symbol="wsys_procs", params=[], result="int"},
+  {name="wsys_json", symbol="wsys_json", params=[], result="const char*", result_policy="copy_cstr"},
+  {name="wsys_argc", symbol="wsys_argc", params=[], result="int"},
+  {name="wsys_arg", symbol="wsys_arg", params=["int"], result="const char*", result_policy="copy_cstr"},
+]
+
+[[native.providers]]
+target = "x86_64-linux-gnu"
+kind = "static"
+files = [{role="archive", path="lib/libwind_sys.a", sha256="@SHA256@"}]

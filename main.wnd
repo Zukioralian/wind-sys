@@ -1,20 +1,20 @@
 // CLI-вывод информации о системе на Wind.
-c.import <wind_sys>
+use wind_sys
 
 global str.version = "wind-sys 0.2.0"
 
 func.print_help() {
-    terminal.paste -> "wind-sys - информация о системе"
-    terminal.paste -> ""
-    terminal.paste -> "Использование: wind-sys [флаг]"
-    terminal.paste -> ""
-    terminal.paste -> "Флаги:"
-    terminal.paste -> "  --json     JSON-объект со всеми полями"
-    terminal.paste -> "  --short    одна строка: user@host, ОС, аптайм, память"
-    terminal.paste -> "  --version  версия"
-    terminal.paste -> "  --help     эта справка"
-    terminal.paste -> ""
-    terminal.paste -> "Без флагов печатается подробный человекочитаемый вывод."
+    console.print("wind-sys - информация о системе")
+    console.print("")
+    console.print("Использование: wind-sys [флаг]")
+    console.print("")
+    console.print("Флаги:")
+    console.print("  --json     JSON-объект со всеми полями")
+    console.print("  --short    одна строка: user@host, ОС, аптайм, память")
+    console.print("  --version  версия")
+    console.print("  --help     эта справка")
+    console.print("")
+    console.print("Без флагов печатается подробный человекочитаемый вывод.")
 }
 
 func.mem_text() -> str {
@@ -57,19 +57,19 @@ func.disk_text() -> str {
 }
 
 func.print_full() {
-    terminal.paste -> "Host:     ${wind_sys.wsys_user()}@${wind_sys.wsys_host()}"
-    terminal.paste -> "OS:       ${wind_sys.wsys_os()} (${wind_sys.wsys_arch()})"
-    terminal.paste -> "Kernel:   ${wind_sys.wsys_kernel()}"
-    terminal.paste -> "Shell:    ${wind_sys.wsys_shell()}"
-    terminal.paste -> "Uptime:   ${wind_sys.wsys_uptime()}"
-    terminal.paste -> "CPU:      ${wind_sys.wsys_cpu_model()} (${cores_text()} cores)"
-    terminal.paste -> "LoadAvg:  ${wind_sys.wsys_loadavg()}"
-    terminal.paste -> "Memory:   ${mem_text()}"
-    terminal.paste -> "Swap:     ${swap_text()}"
-    terminal.paste -> "Disk (/): ${disk_text()}"
-    terminal.paste -> "GPU:      ${wind_sys.wsys_gpu()}"
-    terminal.paste -> "IP:       ${wind_sys.wsys_ip()}"
-    terminal.paste -> "Procs:    ${procs_text()}"
+    console.print("Host:     ${wind_sys.wsys_user()}@${wind_sys.wsys_host()}")
+    console.print("OS:       ${wind_sys.wsys_os()} (${wind_sys.wsys_arch()})")
+    console.print("Kernel:   ${wind_sys.wsys_kernel()}")
+    console.print("Shell:    ${wind_sys.wsys_shell()}")
+    console.print("Uptime:   ${wind_sys.wsys_uptime()}")
+    console.print("CPU:      ${wind_sys.wsys_cpu_model()} (${cores_text()} cores)")
+    console.print("LoadAvg:  ${wind_sys.wsys_loadavg()}")
+    console.print("Memory:   ${mem_text()}")
+    console.print("Swap:     ${swap_text()}")
+    console.print("Disk (/): ${disk_text()}")
+    console.print("GPU:      ${wind_sys.wsys_gpu()}")
+    console.print("IP:       ${wind_sys.wsys_ip()}")
+    console.print("Procs:    ${procs_text()}")
 }
 
 func.print_short() {
@@ -77,7 +77,7 @@ func.print_short() {
     if wind_sys.wsys_mem_total_mb() >= 0 {
         mem = "${wind_sys.wsys_mem_used_mb()}/${wind_sys.wsys_mem_total_mb()} MiB"
     }
-    terminal.paste -> "${wind_sys.wsys_user()}@${wind_sys.wsys_host()} | ${wind_sys.wsys_os()} | up ${wind_sys.wsys_uptime_short()} | mem ${mem}"
+    console.print("${wind_sys.wsys_user()}@${wind_sys.wsys_host()} | ${wind_sys.wsys_os()} | up ${wind_sys.wsys_uptime_short()} | mem ${mem}")
 }
 
 func.parse_flags() -> int {
@@ -103,7 +103,7 @@ func.parse_flags() -> int {
             known = true
         }
         if known == false {
-            terminal.paste -> "Неизвестный аргумент: ${arg}"
+            console.print("Неизвестный аргумент: ${arg}")
             print_help()
             return 5
         }
@@ -118,13 +118,13 @@ func.sys_main() {
         print_full()
     }
     if mode == 1 {
-        terminal.paste -> wind_sys.wsys_json()
+        console.print(wind_sys.wsys_json())
     }
     if mode == 2 {
         print_short()
     }
     if mode == 3 {
-        terminal.paste -> "${version}"
+        console.print("${version}")
     }
     if mode == 4 {
         print_help()

@@ -1,2 +1,4 @@
 .build/
 /wind-sys
+/wind.lock
+/wind.lock.guard

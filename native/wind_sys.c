@@ -33,7 +33,6 @@
 #define WSYS_MB (1024ULL * 1024ULL)
 #define WSYS_GB (1024ULL * 1024ULL * 1024ULL)
 
-extern int wind_main(void);
 
 /* ------------------------------------------------------------------ */
 /* argv: Wind has no argv API, so the native side keeps it.            */
@@ -641,8 +640,10 @@ const char *wsys_json(void) {
 
 /* ------------------------------------------------------------------ */
 
-int main(int argc, char **argv) {
+/* glibc passes the process arguments to ELF constructors. */
+__attribute__((constructor))
+static void capture_args(int argc, char **argv, char **envp) {
+    (void)envp;
     g_argc = argc;
     g_argv = argv;
-    return wind_main();
 }
