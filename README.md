@@ -59,4 +59,3 @@ Linux читает `/proc` и `/etc/os-release`. На macOS работают `sy
 
 > [!NOTE]
 > Экспериментальный проект, может работать не стабильно.
-> created by gemini
