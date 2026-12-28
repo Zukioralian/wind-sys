@@ -1,3 +1,5 @@
+[English](README.en.md)
+
 # wind-sys
 
 Подробный CLI-вывод информации о системе на Wind.
