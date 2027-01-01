@@ -4,6 +4,8 @@
 
 Detailed system information in the terminal, written in Wind.
 
+The project is frozen. The repository stays as an example of calling native code from Wind through FFI.
+
 ## Dependencies
 
 Builds for Linux x86_64 with glibc:
@@ -56,8 +58,8 @@ in the human readable output.
 
 ## Platforms
 
-Linux reads `/proc` and `/etc/os-release`. On macOS it uses `sysctl`,
-`getloadavg` and `getifaddrs`. On Windows some fields return `n/a`.
+Linux x86_64 with glibc is the only supported platform. It reads `/proc`
+and `/etc/os-release`. Builds for macOS and Windows are not supported.
 
 > [!NOTE]
 > Experimental project. It may not work reliably.
